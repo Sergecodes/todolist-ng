@@ -1,0 +1,69 @@
+{
+  "app": {
+    "title": "Task Manager",
+    "language": "Language"
+  },
+  "tabs": {
+    "todos": "Task List",
+    "persons": "People Management"
+  },
+  "todo": {
+    "title": "Title",
+    "person": "Assigned Person",
+    "startDate": "Start Date",
+    "endDate": "End Date",
+    "priority": "Priority",
+    "labels": "Labels",
+    "description": "Description",
+    "completed": "Completed",
+    "add": "Add Task",
+    "edit": "Edit Task",
+    "delete": "Delete",
+    "save": "Save",
+    "cancel": "Cancel",
+    "details": "Details",
+    "noPerson": "No Person",
+    "searchPerson": "Search person..."
+  },
+  "person": {
+    "name": "Name",
+    "email": "Email",
+    "phone": "Phone",
+    "add": "Add Person",
+    "edit": "Edit Person",
+    "delete": "Delete",
+    "save": "Save",
+    "cancel": "Annuler"
+  },
+  "priority": {
+    "Facile": "Easy",
+    "Moyen": "Medium",
+    "Difficile": "Hard"
+  },
+  "filters": {
+    "all": "All",
+    "priority": "Priority",
+    "label": "Label",
+    "person": "Person",
+    "status": "Status",
+    "completed": "Completed",
+    "pending": "Pending",
+    "search": "Search...",
+    "clear": "Clear Filters"
+  },
+  "export": {
+    "excel": "Export Excel",
+    "pdf": "Export PDF"
+  },
+  "validation": {
+    "titleMinLength": "Title must be at least 3 characters",
+    "personRequired": "Please select a person",
+    "startDateRequired": "Start date is required",
+    "endDateRequired": "End date is required",
+    "endDateAfterStart": "End date must be after start date",
+    "nameMinLength": "Name must be at least 3 characters",
+    "nameUnique": "This name already exists",
+    "emailInvalid": "Email is not valid",
+    "phoneRequired": "Phone is required"
+  }
+}

@@ -1,0 +1,409 @@
+<div class="app-container">
+  <header class="app-header">
+    <h1>{{ 'app.title' | transloco }}</h1>
+    <div class="header-controls">
+      <nav class="view-switcher">
+        <button 
+          [class.active]="currentView === 'todos'"
+          (click)="switchView('todos')">
+          {{ 'tabs.todos' | transloco }}
+        </button>
+        <button 
+          [class.active]="currentView === 'persons'"
+          (click)="switchView('persons')">
+          {{ 'tabs.persons' | transloco }}
+        </button>
+      </nav>
+      <div class="language-switcher">
+        <button 
+          [class.active]="currentLang === 'fr'"
+          (click)="switchLanguage('fr')">
+          FR
+        </button>
+        <button 
+          [class.active]="currentLang === 'en'"
+          (click)="switchLanguage('en')">
+          EN
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TODOS VIEW -->
+  <div *ngIf="currentView === 'todos'" class="content-section">
+    <div class="section-header">
+      <h2>{{ 'tabs.todos' | transloco }}</h2>
+      <div class="header-actions">
+        <button class="btn-export" (click)="exportTodosExcel()">
+          📊 {{ 'export.excel' | transloco }}
+        </button>
+        <button class="btn-export" (click)="exportTodosPDF()">
+          📄 {{ 'export.pdf' | transloco }}
+        </button>
+        <button class="btn-primary" (click)="openTodoForm()">
+          + {{ 'todo.add' | transloco }}
+        </button>
+      </div>
+    </div>
+
+    <!-- TODO FILTERS -->
+    <div class="filters-section">
+      <input 
+        type="text" 
+        class="search-input"
+        [(ngModel)]="todoSearchText"
+        (ngModelChange)="applyTodoFilters()"
+        [placeholder]="'filters.search' | transloco">
+      
+      <select 
+        class="filter-select"
+        [(ngModel)]="todoFilterPriority"
+        (ngModelChange)="applyTodoFilters()">
+        <option value="">{{ 'filters.priority' | transloco }}: {{ 'filters.all' | transloco }}</option>
+        <option *ngFor="let priority of priorities" [value]="priority">
+          {{ 'priority.' + priority | transloco }}
+        </option>
+      </select>
+      
+      <select 
+        class="filter-select"
+        [(ngModel)]="todoFilterLabel"
+        (ngModelChange)="applyTodoFilters()">
+        <option value="">{{ 'filters.label' | transloco }}: {{ 'filters.all' | transloco }}</option>
+        <option *ngFor="let label of labels" [value]="label">{{ label }}</option>
+      </select>
+      
+      <select 
+        class="filter-select"
+        [(ngModel)]="todoFilterPerson"
+        (ngModelChange)="applyTodoFilters()">
+        <option value="">{{ 'filters.person' | transloco }}: {{ 'filters.all' | transloco }}</option>
+        <option *ngFor="let person of persons" [value]="person.name">{{ person.name }}</option>
+      </select>
+      
+      <select 
+        class="filter-select"
+        [(ngModel)]="todoFilterStatus"
+        (ngModelChange)="applyTodoFilters()">
+        <option value="all">{{ 'filters.status' | transloco }}: {{ 'filters.all' | transloco }}</option>
+        <option value="completed">{{ 'filters.completed' | transloco }}</option>
+        <option value="pending">{{ 'filters.pending' | transloco }}</option>
+      </select>
+      
+      <button class="btn-clear-filters" (click)="clearTodoFilters()">
+        🗑️ {{ 'filters.clear' | transloco }}
+      </button>
+    </div>
+
+    <div class="list-container">
+      <div *ngIf="filteredTodos.length === 0" class="empty-state">
+        <p>{{ todos.length === 0 ? 'Aucune tâche pour le moment' : 'Aucun résultat' }}</p>
+      </div>
+
+      <div *ngFor="let todo of filteredTodos" class="list-item" [class.completed]="todo.completed">
+        <div class="item-checkbox">
+          <input 
+            type="checkbox" 
+            [checked]="todo.completed"
+            (change)="toggleTodoCompleted(todo)"
+            (click)="$event.stopPropagation()">
+        </div>
+        <div class="item-content" (click)="openTodoDetail(todo)">
+          <div class="item-header">
+            <h3 [class.line-through]="todo.completed">{{ todo.titre }}</h3>
+            <span class="priority-badge" [ngClass]="getPriorityClass(todo.priority)">
+              {{ 'priority.' + todo.priority | transloco }}
+            </span>
+          </div>
+          <div class="item-meta">
+            <span class="meta-person">👤 {{ todo.person.name }}</span>
+            <span class="meta-date">📅 {{ formatDate(todo.startDate) }} - {{ formatDate(todo.endDate) }}</span>
+          </div>
+          <div class="item-labels">
+            <span *ngFor="let label of todo.labels" class="label-badge">{{ label }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PERSONS VIEW -->
+  <div *ngIf="currentView === 'persons'" class="content-section">
+    <div class="section-header">
+      <h2>{{ 'tabs.persons' | transloco }}</h2>
+      <div class="header-actions">
+        <button class="btn-export" (click)="exportPersonsExcel()">
+          📊 {{ 'export.excel' | transloco }}
+        </button>
+        <button class="btn-export" (click)="exportPersonsPDF()">
+          📄 {{ 'export.pdf' | transloco }}
+        </button>
+        <button class="btn-primary" (click)="openPersonForm()">
+          + {{ 'person.add' | transloco }}
+        </button>
+      </div>
+    </div>
+
+    <!-- PERSON FILTERS -->
+    <div class="filters-section">
+      <input 
+        type="text" 
+        class="search-input"
+        [(ngModel)]="personSearchText"
+        (ngModelChange)="applyPersonFilters()"
+        [placeholder]="'filters.search' | transloco">
+      
+      <button class="btn-clear-filters" (click)="clearPersonFilters()">
+        🗑️ {{ 'filters.clear' | transloco }}
+      </button>
+    </div>
+
+    <div class="list-container">
+      <div *ngIf="filteredPersons.length === 0" class="empty-state">
+        <p>{{ persons.length === 0 ? 'Aucune personne enregistrée' : 'Aucun résultat' }}</p>
+      </div>
+
+      <div *ngFor="let person of filteredPersons" class="list-item" (click)="openPersonDetail(person)">
+        <div class="item-header">
+          <h3>{{ person.name }}</h3>
+        </div>
+        <div class="item-meta">
+          <span class="meta-info">✉️ {{ person.email }}</span>
+          <span class="meta-info">📞 {{ person.phone }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TODO DETAIL MODAL -->
+  <app-modal 
+    [isOpen]="showTodoModal && !editingTodo && selectedTodo !== null" 
+    [title]="'todo.details' | transloco" 
+    (close)="closeTodoModal()">
+    <div *ngIf="selectedTodo" class="modal-detail">
+      <div class="detail-row">
+        <label>{{ 'todo.title' | transloco }} :</label>
+        <p>{{ selectedTodo.titre }}</p>
+      </div>
+      <div class="detail-row">
+        <label>{{ 'todo.person' | transloco }} :</label>
+        <p>{{ selectedTodo.person.name }} ({{ selectedTodo.person.email }})</p>
+      </div>
+      <div class="detail-row">
+        <label>{{ 'todo.startDate' | transloco }} :</label>
+        <p>{{ formatDate(selectedTodo.startDate) }}</p>
+      </div>
+      <div class="detail-row">
+        <label>{{ 'todo.endDate' | transloco }} :</label>
+        <p>{{ formatDate(selectedTodo.endDate) }}</p>
+      </div>
+      <div class="detail-row">
+        <label>{{ 'todo.priority' | transloco }} :</label>
+        <span class="priority-badge" [ngClass]="getPriorityClass(selectedTodo.priority)">
+          {{ 'priority.' + selectedTodo.priority | transloco }}
+        </span>
+      </div>
+      <div class="detail-row">
+        <label>{{ 'todo.labels' | transloco }} :</label>
+        <div class="labels-list">
+          <span *ngFor="let label of selectedTodo.labels" class="label-badge">{{ label }}</span>
+          <span *ngIf="selectedTodo.labels.length === 0">-</span>
+        </div>
+      </div>
+      <div class="detail-row">
+        <label>{{ 'todo.description' | transloco }} :</label>
+        <p class="description-text">{{ selectedTodo.description || '-' }}</p>
+      </div>
+      <div class="detail-row">
+        <label>{{ 'todo.completed' | transloco }} :</label>
+        <p>{{ selectedTodo.completed ? '✅ Oui' : '❌ Non' }}</p>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary" (click)="openTodoForm(selectedTodo)">{{ 'todo.edit' | transloco }}</button>
+        <button class="btn-danger" (click)="deleteTodo(selectedTodo.id)">{{ 'todo.delete' | transloco }}</button>
+      </div>
+    </div>
+  </app-modal>
+
+  <!-- TODO FORM MODAL -->
+  <app-modal 
+    [isOpen]="showTodoModal && (editingTodo || selectedTodo === null)" 
+    [title]="(editingTodo ? 'todo.edit' : 'todo.add') | transloco" 
+    (close)="closeTodoModal()">
+    <div class="modal-form">
+      <div class="form-group" [class.has-error]="todoErrors['titre']">
+        <label>{{ 'todo.title' | transloco }} *</label>
+        <input 
+          type="text" 
+          class="form-control"
+          [(ngModel)]="todoForm.titre"
+          (ngModelChange)="validateTodoForm()"
+          [placeholder]="'todo.title' | transloco">
+        <span *ngIf="todoErrors['titre']" class="error-message">{{ 'validation.' + todoErrors['titre'] | transloco }}</span>
+      </div>
+
+      <div class="form-group" [class.has-error]="todoErrors['personId']">
+        <label>{{ 'todo.person' | transloco }} *</label>
+        <app-autocomplete
+          [items]="persons"
+          [selectedId]="todoForm.personId"
+          [placeholder]="'todo.searchPerson' | transloco"
+          (itemSelected)="onPersonSelected($event)">
+        </app-autocomplete>
+        <span *ngIf="todoErrors['personId']" class="error-message">{{ 'validation.' + todoErrors['personId'] | transloco }}</span>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group" [class.has-error]="todoErrors['startDate']">
+          <label>{{ 'todo.startDate' | transloco }} *</label>
+          <input 
+            type="date" 
+            class="form-control"
+            [ngModel]="todoForm.startDate | date:'yyyy-MM-dd'"
+            (ngModelChange)="todoForm.startDate = $event; validateTodoForm()">
+          <span *ngIf="todoErrors['startDate']" class="error-message">{{ 'validation.' + todoErrors['startDate'] | transloco }}</span>
+        </div>
+
+        <div class="form-group" [class.has-error]="todoErrors['endDate']">
+          <label>{{ 'todo.endDate' | transloco }} *</label>
+          <input 
+            type="date" 
+            class="form-control"
+            [ngModel]="todoForm.endDate | date:'yyyy-MM-dd'"
+            (ngModelChange)="todoForm.endDate = $event; validateTodoForm()"
+            [readonly]="todoForm.completed">
+          <span *ngIf="todoErrors['endDate']" class="error-message">{{ 'validation.' + todoErrors['endDate'] | transloco }}</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>{{ 'todo.priority' | transloco }}</label>
+        <select class="form-control" [(ngModel)]="todoForm.priority">
+          <option *ngFor="let priority of priorities" [value]="priority">
+            {{ 'priority.' + priority | transloco }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>{{ 'todo.labels' | transloco }}</label>
+        <div class="labels-selector">
+          <button 
+            *ngFor="let label of labels" 
+            type="button"
+            class="label-option"
+            [class.selected]="todoForm.labels.includes(label)"
+            (click)="toggleLabel(label)">
+            {{ label }}
+          </button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>{{ 'todo.description' | transloco }}</label>
+        <textarea 
+          class="form-control"
+          [(ngModel)]="todoForm.description"
+          rows="3"
+          [placeholder]="'todo.description' | transloco">
+        </textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="checkbox-label">
+          <input 
+            type="checkbox" 
+            [(ngModel)]="todoForm.completed"
+            (ngModelChange)="onCompletedChange()">
+          {{ 'todo.completed' | transloco }}
+        </label>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-secondary" (click)="closeTodoModal()">{{ 'todo.cancel' | transloco }}</button>
+        <button 
+          class="btn-primary" 
+          (click)="saveTodo()"
+          [disabled]="hasErrors(todoErrors)">
+          {{ 'todo.save' | transloco }}
+        </button>
+      </div>
+    </div>
+  </app-modal>
+
+  <!-- PERSON DETAIL MODAL -->
+  <app-modal 
+    [isOpen]="showPersonModal && !editingPerson && selectedPerson !== null" 
+    [title]="selectedPerson?.name || ''" 
+    (close)="closePersonModal()">
+    <div *ngIf="selectedPerson" class="modal-detail">
+      <div class="detail-row">
+        <label>{{ 'person.name' | transloco }} :</label>
+        <p>{{ selectedPerson.name }}</p>
+      </div>
+      <div class="detail-row">
+        <label>{{ 'person.email' | transloco }} :</label>
+        <p>{{ selectedPerson.email }}</p>
+      </div>
+      <div class="detail-row">
+        <label>{{ 'person.phone' | transloco }} :</label>
+        <p>{{ selectedPerson.phone }}</p>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary" (click)="openPersonForm(selectedPerson)">{{ 'person.edit' | transloco }}</button>
+        <button class="btn-danger" (click)="deletePerson(selectedPerson.id)">{{ 'person.delete' | transloco }}</button>
+      </div>
+    </div>
+  </app-modal>
+
+  <!-- PERSON FORM MODAL -->
+  <app-modal 
+    [isOpen]="showPersonModal && (editingPerson || selectedPerson === null)" 
+    [title]="(editingPerson ? 'person.edit' : 'person.add') | transloco" 
+    (close)="closePersonModal()">
+    <div class="modal-form">
+      <div class="form-group" [class.has-error]="personErrors['name']">
+        <label>{{ 'person.name' | transloco }} *</label>
+        <input 
+          type="text" 
+          class="form-control"
+          [(ngModel)]="personForm.name"
+          (ngModelChange)="validatePersonForm()"
+          [placeholder]="'person.name' | transloco">
+        <span *ngIf="personErrors['name']" class="error-message">{{ 'validation.' + personErrors['name'] | transloco }}</span>
+      </div>
+
+      <div class="form-group" [class.has-error]="personErrors['email']">
+        <label>{{ 'person.email' | transloco }} *</label>
+        <input 
+          type="email" 
+          class="form-control"
+          [(ngModel)]="personForm.email"
+          (ngModelChange)="validatePersonForm()"
+          [placeholder]="'person.email' | transloco">
+        <span *ngIf="personErrors['email']" class="error-message">{{ 'validation.' + personErrors['email'] | transloco }}</span>
+      </div>
+
+      <div class="form-group" [class.has-error]="personErrors['phone']">
+        <label>{{ 'person.phone' | transloco }} *</label>
+        <input 
+          type="tel" 
+          class="form-control"
+          [(ngModel)]="personForm.phone"
+          (ngModelChange)="validatePersonForm()"
+          [placeholder]="'person.phone' | transloco">
+        <span *ngIf="personErrors['phone']" class="error-message">{{ 'validation.' + personErrors['phone'] | transloco }}</span>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-secondary" (click)="closePersonModal()">{{ 'person.cancel' | transloco }}</button>
+        <button 
+          class="btn-primary" 
+          (click)="savePerson()"
+          [disabled]="hasErrors(personErrors)">
+          {{ 'person.save' | transloco }}
+        </button>
+      </div>
+    </div>
+  </app-modal>
+</div>

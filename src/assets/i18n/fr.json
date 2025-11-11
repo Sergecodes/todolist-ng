@@ -1,0 +1,69 @@
+{
+  "app": {
+    "title": "Gestionnaire de Tâches",
+    "language": "Langue"
+  },
+  "tabs": {
+    "todos": "Liste des Tâches",
+    "persons": "Gestion des Personnes"
+  },
+  "todo": {
+    "title": "Titre",
+    "person": "Personne assignée",
+    "startDate": "Date de début",
+    "endDate": "Date de fin",
+    "priority": "Priorité",
+    "labels": "Labels",
+    "description": "Description",
+    "completed": "Terminé",
+    "add": "Ajouter une tâche",
+    "edit": "Modifier la tâche",
+    "delete": "Supprimer",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "details": "Détails",
+    "noPerson": "Aucune personne",
+    "searchPerson": "Rechercher une personne..."
+  },
+  "person": {
+    "name": "Nom",
+    "email": "Email",
+    "phone": "Téléphone",
+    "add": "Ajouter une personne",
+    "edit": "Modifier la personne",
+    "delete": "Supprimer",
+    "save": "Enregistrer",
+    "cancel": "Annuler"
+  },
+  "priority": {
+    "Facile": "Facile",
+    "Moyen": "Moyen",
+    "Difficile": "Difficile"
+  },
+  "filters": {
+    "all": "Toutes",
+    "priority": "Priorité",
+    "label": "Label",
+    "person": "Personne",
+    "status": "Statut",
+    "completed": "Terminées",
+    "pending": "En cours",
+    "search": "Rechercher...",
+    "clear": "Effacer les filtres"
+  },
+  "export": {
+    "excel": "Exporter Excel",
+    "pdf": "Exporter PDF"
+  },
+  "validation": {
+    "titleMinLength": "Le titre doit avoir au moins 3 caractères",
+    "personRequired": "Veuillez sélectionner une personne",
+    "startDateRequired": "La date de début est requise",
+    "endDateRequired": "La date de fin est requise",
+    "endDateAfterStart": "La date de fin doit être après la date de début",
+    "nameMinLength": "Le nom doit avoir au moins 3 caractères",
+    "nameUnique": "Ce nom existe déjà",
+    "emailInvalid": "L'email n'est pas valide",
+    "phoneRequired": "Le téléphone est requis"
+  }
+}

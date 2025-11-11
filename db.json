@@ -1,0 +1,91 @@
+{
+  "todos": [
+    {
+      "id": "1",
+      "titre": "Créer la page d'accueil",
+      "personId": "1",
+      "startDate": "2025-11-10T09:00:00.000Z",
+      "endDate": "2025-11-11T02:05:13.299Z",
+      "priority": "Moyen",
+      "labels": [
+        "HTML",
+        "CSS"
+      ],
+      "description": "Développer la page d'accueil avec le design responsive",
+      "completed": false,
+      "person": {
+        "id": "1",
+        "name": "Alice Martin",
+        "email": "alice.martin@example.com",
+        "phone": "0612345678"
+      }
+    },
+    {
+      "id": "2",
+      "titre": "Implémenter l'API REST",
+      "personId": "2",
+      "startDate": "2025-11-12T09:00:00.000Z",
+      "endDate": "2025-11-11T02:05:15.260Z",
+      "priority": "Difficile",
+      "labels": [
+        "NODE JS"
+      ],
+      "description": "Créer les endpoints pour les opérations CRUD",
+      "completed": false,
+      "person": {
+        "id": "2",
+        "name": "Bob Dupont",
+        "email": "bob.dupont@example.com",
+        "phone": "0698765432"
+      }
+    },
+    {
+      "id": "3",
+      "titre": "Ajouter les animations jQuery",
+      "personId": "GJwjRek",
+      "startDate": "2025-11-06T00:00:00.000Z",
+      "endDate": "2025-11-20T00:00:00.000Z",
+      "priority": "Facile",
+      "labels": [
+        "JQUERY",
+        "HTML",
+        "CSS",
+        "NODE JS"
+      ],
+      "description": "Intégrer des animations fluides sur les interactions",
+      "completed": false,
+      "person": {
+        "name": "kk",
+        "email": "k@f.com",
+        "phone": "55",
+        "id": "GJwjRek"
+      }
+    }
+  ],
+  "persons": [
+    {
+      "id": "1",
+      "name": "Alice Martin",
+      "email": "alice.martin@example.com",
+      "phone": "0612345678"
+    },
+    {
+      "id": "2",
+      "name": "Bob Dupont",
+      "email": "bob.dupont@example.com",
+      "phone": "0698765432"
+    },
+    {
+      "id": "3",
+      "name": "Sophie Laurent",
+      "email": "sophie.laurent@example.com",
+      "phone": "06 45 67 89 01"
+    },
+    {
+      "name": "kk",
+      "email": "k@f.com",
+      "phone": "55",
+      "id": "GJwjRek"
+    }
+  ]
+}
